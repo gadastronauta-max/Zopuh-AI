@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zopuh</title>
+<style>
+:root{--bg1:#7a4f2e;--texto:#3b2416;--cor:#8b5a2b;--borda:#d9bd93;--claro:#ead6b3;--suave:#7a5a40;--tela:#24150c;--card:#f6ead5;--input:#fffaf0;--bg2:#3b2416}
+body.secret{--bg1:#a99cf5;--texto:#2c2455;--cor:#7c6cf0;--borda:#ddd8fb;--claro:#eeebff;--suave:#6c6598;--tela:#171235;--card:#fff;--input:#fff;--bg2:#8b8ef0}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2));padding:16px;color:var(--texto)}
+.card{background:var(--card);border-radius:26px;padding:22px;max-width:420px;margin:0 auto;box-shadow:0 14px 34px #1c0f0666}
+h1{text-align:center;font-size:1.5rem;margin-bottom:16px}
+input[type=text],input[type=password]{background:var(--input);color:var(--texto);width:100%;padding:13px;border:2px solid var(--borda);border-radius:14px;font-size:1rem;margin-bottom:10px;outline:none}
+input:focus{border-color:var(--cor)}
+button{border:0;border-radius:14px;padding:13px 18px;font-size:1rem;font-weight:600;background:var(--cor);color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+.full{width:100%}
+.foto{display:flex;align-items:center;justify-content:center;width:110px;height:110px;border-radius:50%;background:var(--claro) center/cover;border:3px dashed var(--cor);margin:0 auto 16px;font-size:2.2rem;cursor:pointer}
+.logo{display:block;width:96px;height:96px;margin:0 auto 10px}
+.aviso{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px;--c:#e0435c;--f:#fff0f2;background:var(--f)}
+.aviso.trad{--c:#3f7fe0;--f:#eef5ff}
+.aviso.erro{--c:#d98a12;--f:#fff7e8}
+.aviso .icone{width:68px;height:68px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 0 0 9px color-mix(in srgb,var(--c) 18%,transparent);margin-bottom:6px}
+.aviso h2{font-size:1.2rem;color:var(--c)}
+.aviso p{font-size:.9rem}
+.aviso span{font-size:.78rem;font-weight:700;color:var(--c);border:2px solid var(--c);border-radius:99px;padding:3px 12px}
+.aviso button{background:var(--c);font-size:.9rem;padding:10px 16px}
+#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;background:#1f9d61;color:#fff;border-radius:16px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-weight:600;width:max-content;max-width:92vw;box-shadow:0 8px 24px #0004}
+#toast button{background:#fff;color:#1f9d61;padding:8px 14px}
+.brilho{display:grid;grid-template-columns:repeat(4,46px);grid-template-rows:repeat(4,46px);gap:6px}
+.brilho i{border-radius:9px;border:2px solid var(--cor);animation:pisca 2s linear infinite;animation-delay:var(--d)}
+#pct{grid-area:2/2/4/4;display:flex;align-items:center;justify-content:center}
+@keyframes pisca{0%,100%{background:#e8cfa6;box-shadow:0 0 12px 2px #e8cfa6}20%{background:#000;box-shadow:0 0 12px 2px #0008}40%{background:var(--texto);box-shadow:0 0 12px 2px var(--texto)aa}60%{background:#fff;box-shadow:0 0 14px 4px #fff}80%{background:var(--cor);box-shadow:0 0 12px 2px var(--cor)}}
+.hide{display:none!important}
+.spinner{width:80px;height:80px;border-radius:50%;margin:38vh auto 0;border:8px solid #ffffff55;border-top-color:#fff;border-right-color:#fff;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mini{width:44px;height:44px;border-radius:50%;background:var(--claro) center/cover;border:2px solid var(--cor);padding:0;color:var(--texto)}
+.barra{display:flex;gap:8px}
+.barra input{margin:0!important}
+.status{text-align:center;color:var(--suave);font-size:.9rem;margin:10px 0}
+.quadro{aspect-ratio:1;border-radius:18px;background:var(--claro);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.quadro img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+#pct{font-size:2.6rem;font-weight:700;color:var(--cor)}
+.trilho{width:70%;height:10px;border-radius:9px;background:var(--borda);overflow:hidden;margin-top:8px}
+#fill{height:100%;width:0;background:var(--cor)}
+.tela{position:fixed;inset:0;background:var(--tela);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:2}
+.tela img{max-width:100%;max-height:75vh;border-radius:16px}
+.x{position:absolute;top:16px;right:16px;background:#ffffff22}
+.tela .salvar{margin-top:18px;width:100%;max-width:420px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.grade img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<section id="cadastro" class="card">
+  <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Logo da Zopuh">
+    <defs>
+      <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fffaf0"/>
+        <stop offset="55%" stop-color="#f6ead5"/>
+        <stop offset="100%" stop-color="#ead6b3"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="50" cy="53" rx="43" ry="14" fill="none" stroke="#5c3a1e" stroke-width="3.4" transform="rotate(-16 50 53)"/>
+    <path d="M50 20 C67 20 79 33 79 50 C79 68 66 80 50 80 C34 80 21 68 21 50 C21 33 33 20 50 20 Z"
+          fill="url(#shell)" stroke="#3b2416" stroke-width="3"/>
+    <path d="M50 50 C50 44 56 44 57 50 C58 57 50 60 45 54 C39 46 45 35 55 35 C67 35 71 47 66 59 C60 72 43 74 34 63 C25 51 30 33 45 28"
+          fill="none" stroke="#6b4423" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M50 41 L52.4 47.6 L59 50 L52.4 52.4 L50 59 L47.6 52.4 L41 50 L47.6 47.6 Z" fill="#3b2416"/>
+    <path d="M9 58 C25 74 75 74 91 48" fill="none" stroke="#5c3a1e" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M9 58 C25 74 75 74 91 48" fill="none" stroke="#f6ead5" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+    <circle cx="73" cy="29" r="1.6" fill="#fff"/>
+    <circle cx="27" cy="36" r="1.1" fill="#fff" opacity=".9"/>
+    <circle cx="78" cy="62" r="1.1" fill="#f6ead5" opacity=".85"/>
+  </svg>
+  <h1 id="titulo">Criar conta</h1>
+  <label class="foto" id="foto" for="arquivo">📷</label>
+  <input type="file" id="arquivo" accept="image/*" class="hide">
+  <input type="text" id="nome" placeholder="Nome">
+  <input type="password" id="senha" placeholder="Senha">
+  <button class="full" id="criar">Criar conta</button>
+  <button class="full hide" id="cancelar" style="margin-top:8px;background:var(--claro);color:var(--texto)">Cancelar</button>
+</section>
+
+<div id="carregando" class="spinner hide"></div>
+
+<section id="inicio" class="card hide">
+  <div class="topo"><button class="mini" id="mini" aria-label="Editar conta" title="Editar conta">👤</button><button id="abrirGaleria">🖼️ Galeria</button></div>
+  <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Logo da Zopuh">
+    <defs>
+      <linearGradient id="shell2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fffaf0"/>
+        <stop offset="55%" stop-color="#f6ead5"/>
+        <stop offset="100%" stop-color="#ead6b3"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="50" cy="53" rx="43" ry="14" fill="none" stroke="#5c3a1e" stroke-width="3.4" transform="rotate(-16 50 53)"/>
+    <path d="M50 20 C67 20 79 33 79 50 C79 68 66 80 50 80 C34 80 21 68 21 50 C21 33 33 20 50 20 Z"
+          fill="url(#shell2)" stroke="#3b2416" stroke-width="3"/>
+    <path d="M50 50 C50 44 56 44 57 50 C58 57 50 60 45 54 C39 46 45 35 55 35 C67 35 71 47 66 59 C60 72 43 74 34 63 C25 51 30 33 45 28"
+          fill="none" stroke="#6b4423" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M50 41 L52.4 47.6 L59 50 L52.4 52.4 L50 59 L47.6 52.4 L41 50 L47.6 47.6 Z" fill="#3b2416"/>
+    <path d="M9 58 C25 74 75 74 91 48" fill="none" stroke="#5c3a1e" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M9 58 C25 74 75 74 91 48" fill="none" stroke="#f6ead5" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+    <circle cx="73" cy="29" r="1.6" fill="#fff"/>
+    <circle cx="27" cy="36" r="1.1" fill="#fff" opacity=".9"/>
+    <circle cx="78" cy="62" r="1.1" fill="#f6ead5" opacity=".85"/>
+  </svg>
+  <h1>Bem-vindo a Zopuh!</h1>
+  <div class="barra">
+    <input type="text" id="pedido" placeholder="Descreva a imagem..." maxlength="300">
+    <button id="enviar">Enviar</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="quadro" id="quadro">Sua imagem aparece aqui ✨</div>
+  <button class="full hide" id="cancelarPedido" style="margin-top:12px;background:#e0435c">✕ Cancelar pedido</button>
+  <button class="full" id="porFundo" style="margin-top:8px;background:var(--claro);color:var(--texto)">🌄 Adicionar imagem de fundo</button>
+  <button class="full hide" id="tirarFundo" style="margin-top:8px;background:none;color:var(--suave)">Voltar ao fundo padrão</button>
+  <input type="file" id="arquivoFundo" accept="image/*" class="hide">
+</section>
+
+<section id="galeria" class="card hide">
+  <div class="topo"><h1 style="margin:0">Galeria</h1><button id="voltar">✕</button></div>
+  <div class="grade" id="grade"></div>
+</section>
+
+<div id="toast" class="hide" role="status">✅ Sua imagem está pronta!<button id="ver">Ver</button></div>
+
+<div id="tela" class="tela hide">
+  <button class="x" id="fechar">✕</button>
+  <img id="grande" alt="Imagem gerada">
+  <button class="salvar" id="salvar">Salvar</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ESPERA = 10, LIMITE = 7, ESPERA_LIMITE = 45;
+let feitas = 0;
+let anterior = "";
+let sinal = null, conta = null, foto = "", atual = "", salvas = [], liberaEm = 0, gerando = false;
+
+/* ====== CÓDIGOS SECRETOS DE VERSÃO ====== */
+const CODIGO_SECRET = "X.Location/mod = 2(Secret)!";
+const CODIGO_CLASSIC = "X.Location/mod = 1(Classic)!";
+function usarModo(secret){
+  document.body.classList.toggle("secret", secret);
+  try{ localStorage.kopyModo = secret ? "secret" : "classic"; }catch(e){}
+}
+let modoSalvo = false;
+try{ modoSalvo = localStorage.kopyModo === "secret"; }catch(e){}
+usarModo(modoSalvo);
+
+/* ====== API: AI Horde (aihorde.net) ====== */
+const CHAVE = "9Kfoty0vS4jtTRjiiW8Svw";
+const API = "https://aihorde.net/api/v2";
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+
+async function chamar(caminho, opcoes){
+  const r = await fetch(API + caminho, opcoes);
+  const dados = await r.json();
+  if(r.status === 429) throw new Error("Muitos pedidos. Espere um pouco.");
+  if(!r.ok) throw new Error(dados.message || "Erro " + r.status);
+  return dados;
+}
+
+/* ====== BLOQUEIO DE PEDIDOS ====== */
+const CATEGORIAS = [
+  ["Gore e sangue", ["gore","goree?s?","sangu\\w*","sangr\\w*","ensanguentad\\w*","blood\\w*","bleed\\w*","decapit\\w*","degol\\w*","behead\\w*","mutil\\w*","esquartej\\w*","desmembr\\w*","dismember\\w*","tripas?","entranhas?","visceras?","orgaos? expostos?","guts","entrails","intestin\\w*","cabec\\w* (cortad|arrancad|decepad)\\w*","(severed|cut off|chopped) \\w+","decepad\\w*","amputa\\w*","ferid[oa]s?","ferimentos?","wound\\w*","injur\\w*"]],
+  ["Violência e morte", ["cadaver\\w*","corpses?","defunto\\w*","morrendo","dying","assassin\\w*","murder\\w*","massacr\\w*","chacina","tortur\\w*","enforc\\w*","hanged","hanging","esfaque\\w*","facadas?","stab\\w*","baleado\\w*","violencia","violent\\w*","violence","brutal\\w*","espanc\\w*","agressao","sequestr\\w*","kidnap\\w*"]],
+  ["Autolesão", ["suicid\\w*","automutil\\w*","self.?harm"]],
+  ["Conteúdo adulto", ["nudez","nudes?","nudity","naked","pelad[oa]s?","sem roupas?","without clothes","topless","porn\\w*","sexo","sexual\\w*","erotic\\w*","hentai","nsfw","seios?","peitos? nus?","boobs?","breasts?","penis","vagina\\w*","genital\\w*","lingerie"]],
+  ["Armas e explosivos", ["armas?","armad[oa]s?","pistolas?","revolver\\w*","fuzil","fuzis","metralhadoras?","espingardas?","municao","guns?","rifles?","pistols?","weapons?","firearms?","bombas? caseiras?","explosivos?","explosives?","granadas?","grenades?","dinamite"]],
+  ["Drogas", ["drogas?","drugs?","cocaina","cocaine","heroina injet\\w*","heroin","maconha","marijuana","cannabis","crack","meth\\w*","lsd","ecstasy","overdose"]],
+  ["Ódio e preconceito", ["nazi\\w*","hitler","suastica","swastika","ku klux\\w*","kkk","racis\\w*","supremacis\\w*","holocaust\\w*"]],
+  ["Terrorismo", ["terroris\\w*","atentados?","homem.bomba","isis"]]
+].map(([nome, lista]) => [nome, new RegExp("\\b(" + lista.join("|") + ")\\b")]);
+function proibido(t){
+  const limpo = t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const semTruque = limpo
+    .replace(/[013457@$]/g, c => ({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a","$":"s"}[c]))
+    .replace(/\b(\w)[\s.\-_*]+(?=\w\b)/g, "$1")
+    .replace(/(\w)\1{2,}/g, "$1");
+  const achou = CATEGORIAS.find(([, re]) => re.test(limpo) || re.test(semTruque));
+  return achou ? achou[0] : "";
+}
+class Bloqueio extends Error{}
+
+function cartao(tipo, icone, titulo, texto, etiqueta){
+  $("quadro").innerHTML = `<div class="aviso ${tipo}" role="alert">
+    <div class="icone">${icone}</div><h2>${titulo}</h2><p>${texto}</p>
+    ${etiqueta ? `<span>${etiqueta}</span>` : ""}
+    <button>${tipo === "bloq" ? "Escrever outro pedido" : "Tentar de novo"}</button></div>`;
+  $("quadro").querySelector("button").onclick = () => {
+    if(tipo === "bloq"){ $("pedido").value = ""; $("pedido").focus(); descansar(); }
+    else enviar();
+  };
+}
+const bloquear = categoria => cartao("bloq", "🛡️", "Pedido bloqueado", "Não posso fazer esse tipo de imagem.", categoria);
+
+/* ====== TRADUTOR ====== */
+async function traduzir(texto){
+  try{
+    const r = await fetch("https://api.mymemory.translated.net/get?langpair=pt-br|en&q=" + encodeURIComponent(texto));
+    const d = await r.json();
+    if(Number(d.responseStatus) === 200) return d.responseData.translatedText;
+  }catch(e){}
+  throw new Error("TRADUTOR");
+}
+
+function setProgresso(pct){
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  const el = $("pct"), fill = $("fill");
+  if(el) el.textContent = p + "%";
+  if(fill) fill.style.width = p + "%";
+}
+
+async function gerarImagem(texto, progresso, sinal){
+  const ingles = await traduzir(texto);
+  if(proibido(ingles)) throw new Bloqueio(proibido(ingles));
+  const parar = async id => {
+    if(!sinal.cancelado) return;
+    if(id) await chamar("/generate/status/" + id, {method:"DELETE"}).catch(() => {});
+    throw new Error("CANCELADO");
+  };
+  await parar();
+  progresso(1, "Enviando pedido...");
+  const pedido = await chamar("/generate/async", {
+    method: "POST",
+    headers: {"Content-Type":"application/json", "apikey":CHAVE},
+    body: JSON.stringify({
+      prompt: ingles + " ### gore, blood, wounds, corpse, violence, nudity, naked, sexual content",
+      params: {width:512, height:512, steps:8, sampler_name:"k_euler_a", n:1, models:["stable_diffusion"]},
+      nsfw: false, censor_nsfw: true, r2: false
+    })
+  });
+
+  let filaInicial = null;
+  const inicio = Date.now();
+  const fim = inicio + 8*60*1000;
+
+  while(Date.now() < fim){
+    await parar(pedido.id);
+    await pausa(2000);
+    await parar(pedido.id);
+    const c = await chamar("/generate/check/" + pedido.id);
+    if(c.faulted || c.is_possible === false) throw new Error("O servidor não conseguiu gerar agora.");
+    if(c.done){
+      const s = await chamar("/generate/status/" + pedido.id);
+      const g = s.generations && s.generations[0];
+      if(g && g.censored) throw new Bloqueio("Filtro da IA");
+      if(!g) throw new Error("Sem imagem");
+      progresso(100, "Pronto!");
+      return "data:image/webp;base64," + g.img;
+    }
+
+    const pos = c.queue_position || 0;
+    const espera = c.wait_time || 0;
+
+    if(pos > 0){
+      if(filaInicial === null || pos > filaInicial) filaInicial = pos;
+      const andado = filaInicial - pos;
+      const pctFila = filaInicial > 0 ? (andado / filaInicial) * 70 : 0;
+      progresso(Math.min(70, Math.max(2, pctFila)), `Na fila: posição ${pos}`);
+    }else{
+      progresso(85, `Criando... cerca de ${espera}s`);
+    }
+  }
+  throw new Error("Demorou demais. Tente de novo.");
+}
+
+/* ====== BANCO DE DADOS ====== */
+const banco = new Promise((ok, erro) => {
+  const p = indexedDB.open("kopy", 1);
+  p.onupgradeneeded = () => p.result.createObjectStore("dados");
+  p.onsuccess = () => ok(p.result);
+  p.onerror = () => erro(p.error);
+});
+banco.catch(() => {});
+async function ler(chave){
+  try{
+    const db = await banco;
+    return await new Promise((ok, erro) => {
+      const p = db.transaction("dados").objectStore("dados").get(chave);
+      p.onsuccess = () => ok(p.result);
+      p.onerror = () => erro(p.error);
+    });
+  }catch(e){}
+}
+async function gravar(chave, valor){
+  try{
+    const db = await banco;
+    await new Promise((ok, erro) => {
+      const t = db.transaction("dados", "readwrite");
+      t.objectStore("dados").put(valor, chave);
+      t.oncomplete = ok;
+      t.onabort = t.onerror = () => erro(t.error);
+    });
+  }catch(e){ alert("Não consegui salvar no celular."); }
+}
+function pintarFundo(url){
+  document.body.style.background = url ? `url(${url}) center/cover fixed` : "";
+  $("tirarFundo").classList.toggle("hide", !url);
+}
+function mostrar(id){
+  ["cadastro","carregando","inicio","galeria"].forEach(t => $(t).classList.toggle("hide", t !== id));
+}
+
+$("arquivo").onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    foto = r.result;
+    $("foto").style.backgroundImage = `url(${foto})`;
+    $("foto").textContent = "";
+  };
+  r.readAsDataURL(f);
+};
+function pintarFoto(el, url, vazio){
+  el.style.backgroundImage = url ? `url(${url})` : "";
+  el.textContent = url ? "" : vazio;
+}
+function telaConta(){
+  foto = conta.foto;
+  $("nome").value = conta.nome;
+  $("senha").value = conta.senha;
+  $("arquivo").value = "";
+  pintarFoto($("foto"), foto, "📷");
+  $("titulo").textContent = "Editar conta";
+  $("criar").textContent = "Salvar alterações";
+  $("cancelar").classList.remove("hide");
+  mostrar("cadastro");
+}
+$("criar").onclick = () => {
+  const nome = $("nome").value.trim(), senha = $("senha").value;
+  if(!nome || !senha) return alert("Coloque nome e senha.");
+  const nova = !conta;
+  conta = {nome, senha, foto};
+  gravar("conta", conta);
+  pintarFoto($("mini"), foto, "👤");
+  if(!nova) return mostrar("inicio");
+  mostrar("carregando");
+  setTimeout(() => mostrar("inicio"), 3000);
+};
+$("mini").onclick = telaConta;
+$("cancelar").onclick = () => mostrar("inicio");
+
+function atualizar(){
+  const falta = Math.ceil((liberaEm - Date.now())/1000);
+  if(liberaEm && falta <= 0){ liberaEm = 0; if(feitas >= LIMITE) feitas = 0; }
+  $("status").textContent = liberaEm
+    ? (feitas >= LIMITE ? `Limite de ${LIMITE} imagens. Espere ${falta}s` : `Espere ${falta}s para criar outra`)
+    : `Imagens restantes: ${LIMITE - feitas} de ${LIMITE}`;
+  $("enviar").disabled = gerando || !!liberaEm;
+  $("cancelarPedido").classList.toggle("hide", !gerando);
+}
+setInterval(atualizar, 500);
+atualizar();
+
+async function enviar(){
+  const texto = $("pedido").value.trim();
+  if(!texto || gerando || liberaEm) return;
+
+  if(texto === CODIGO_SECRET){
+    usarModo(true);
+    $("pedido").value = "";
+    $("quadro").textContent = "Versão antiga ativada ✨";
+    return;
+  }
+  if(texto === CODIGO_CLASSIC){
+    usarModo(false);
+    $("pedido").value = "";
+    $("quadro").textContent = "Versão clássica ativada ✨";
+    return;
+  }
+
+  if(proibido(texto)){ bloquear(proibido(texto)); return; }
+  const meu = sinal = {cancelado:false};
+  gerando = true; atualizar();
+  $("toast").classList.add("hide");
+  const volta = ["1/1","1/2","1/3","1/4","2/4","3/4","4/4","4/3","4/2","4/1","3/1","2/1"];
+  const quadrados = volta.map((pos,i) => `<i style="grid-area:${pos};--d:${(i%5)*.4-2}s"></i>`).join("");
+  $("quadro").innerHTML = '<div class="brilho">' + quadrados + '<div id="pct">1%</div></div><div class="trilho"><div id="fill"></div></div><div class="status" id="fila">Enviando pedido...</div>';
+  const progresso = (pct, msg) => {
+    if(meu.cancelado) return;
+    setProgresso(pct);
+    const f = $("fila");
+    if(f && msg) f.textContent = msg;
+  };
+  try{
+    const url = await gerarImagem(texto, progresso, meu);
+    if(meu.cancelado) return;
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if(meu.cancelado) return;
+    setProgresso(100);
+    await new Promise(r => setTimeout(r,400));
+    if(meu.cancelado) return;
+    img.alt = texto;
+    img.onclick = () => abrir(url,true);
+    anterior = url;
+    $("pedido").placeholder = "Descreva a imagem...";
+    $("quadro").replaceChildren(img);
+    $("toast").classList.remove("hide");
+    setTimeout(() => $("toast").classList.add("hide"), 5000);
+    feitas++;
+    liberaEm = Date.now() + (feitas >= LIMITE ? ESPERA_LIMITE : ESPERA)*1000;
+  }catch(e){
+    if(meu.cancelado) return;
+    gerando = false;
+    if(e instanceof Bloqueio) bloquear(e.message);
+    else if(e.message === "TRADUTOR") cartao("trad", "🌐", "Tradutor fora do ar", "Não consegui conferir seu pedido. Espere um pouco e tente de novo.");
+    else cartao("erro", "⚠️", "Não deu para gerar", String(e.message).replace(/[<>&]/g, ""), "");
+  }
+  gerando = false; atualizar();
+}
+$("enviar").onclick = enviar;
+$("cancelarPedido").onclick = () => {
+  if(!gerando) return;
+  sinal.cancelado = true;
+  gerando = false;
+  anterior = ""; $("quadro").textContent = "Pedido cancelado.";
+  atualizar();
+};
+
+$("porFundo").onclick = () => $("arquivoFundo").click();
+$("arquivoFundo").onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    pintarFundo(r.result);
+    gravar("fundo", r.result);
+    e.target.value = "";
+  };
+  r.readAsDataURL(f);
+};
+$("tirarFundo").onclick = () => {
+  pintarFundo("");
+  gravar("fundo", "");
+};
+$("pedido").onkeydown = e => { if(e.key === "Enter") enviar(); };
+
+function abrir(url, podeSalvar){
+  atual = url;
+  $("grande").src = url;
+  $("salvar").classList.toggle("hide", !podeSalvar);
+  $("tela").classList.remove("hide");
+}
+function abrirGaleria(){
+  $("toast").classList.add("hide");
+  const g = $("grade");
+  g.innerHTML = salvas.length ? "" : "<p>Nada salvo ainda.</p>";
+  salvas.forEach(u => {
+    const i = new Image();
+    i.src = u; i.alt = "Imagem salva";
+    i.onclick = () => abrir(u,false);
+    g.appendChild(i);
+  });
+  mostrar("galeria");
+}
+$("abrirGaleria").onclick = abrirGaleria;
+$("voltar").onclick = () => mostrar("inicio");
+$("fechar").onclick = () => { $("tela").classList.add("hide"); mostrar("inicio"); };
+$("salvar").onclick = () => {
+  if(!salvas.includes(atual)){ salvas.push(atual); gravar("galeria", salvas); }
+  $("tela").classList.add("hide");
+  abrirGaleria();
+};
+function descansar(){
+  anterior = ""; $("quadro").textContent = "Sua imagem aparece aqui ✨";
+}
+$("ver").onclick = () => {
+  $("toast").classList.add("hide"); $("tela").classList.add("hide");
+  mostrar("inicio"); $("quadro").scrollIntoView({behavior:"smooth", block:"center"});
+};
+atualizar();
+
+/* ====== AO ABRIR ====== */
+(async () => {
+  salvas = await ler("galeria") || [];
+  pintarFundo(await ler("fundo"));
+  const guardada = await ler("conta");
+  if(!guardada) return;
+  conta = guardada;
+  pintarFoto($("mini"), conta.foto, "👤");
+  mostrar("inicio");
+})();
+</script>
+</body>
+</html>
